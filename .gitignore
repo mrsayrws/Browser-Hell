@@ -1,0 +1,19 @@
+﻿# build
+/target
+/bench
+/build-release.log
+
+# local runtime/profile data
+*.log
+*.tmp
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# node
+/node_modules
+/package-lock.json
+

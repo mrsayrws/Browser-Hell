@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-accent="ember">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Browser-Hell</title>
+<style>
+:root{
+  --bg:#080a11;--bg2:#0c0f18;
+  --glow1:rgba(255,59,48,.14);--glow2:rgba(255,154,31,.10);
+  --card:rgba(255,255,255,.035);
+  --card-2:rgba(255,255,255,.055);
+  --card-3:rgba(255,255,255,.085);
+  --line:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.16);
+  --text:#eef0f7;--dim:#a4aabf;--faint:#6c7288;
+  --a1:#ff3b30;--a2:#ff9a1f;--glow:rgba(255,90,40,.34);
+  --danger:#ff5b52;--ok:#39d98a;
+  --shadow:0 30px 80px -40px rgba(0,0,0,.9);
+}
+html[data-accent="violet"]{--a1:#7c5cff;--a2:#e052ff;--glow:rgba(150,100,255,.36)}
+html[data-accent="azure"]{--a1:#2f9bff;--a2:#45e2ff;--glow:rgba(60,170,255,.32)}
+html[data-accent="mint"]{--a1:#12c98c;--a2:#9bf072;--glow:rgba(45,220,150,.30)}
+html[data-accent="rose"]{--a1:#ff4d8d;--a2:#ff9a5c;--glow:rgba(255,90,140,.32)}
+html[data-theme="light"]{
+  --bg:#eef0f7;--bg2:#f8f9fd;
+  --glow1:rgba(255,59,48,.10);--glow2:rgba(255,154,31,.10);
+  --card:rgba(255,255,255,.75);--card-2:rgba(255,255,255,.95);--card-3:rgba(15,18,32,.06);
+  --line:rgba(15,18,32,.09);--line-2:rgba(15,18,32,.2);
+  --text:#12141f;--dim:#5b6175;--faint:#8b91a5;
+  --shadow:0 30px 70px -40px rgba(20,25,50,.35);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;color:var(--text);
+  font-family:"Segoe UI Variable Display","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Inter",sans-serif;
+  font-size:13.5px;
+  background:
+    radial-gradient(1000px 500px at 8% -18%,var(--glow1),transparent 62%),
+    radial-gradient(900px 520px at 96% -22%,var(--glow2),transparent 64%),
+    linear-gradient(180deg,var(--bg2),var(--bg) 55%);
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+body.no-anim *{animation:none!important;transition:none!important}
+.grain{position:fixed;inset:0;pointer-events:none;opacity:.035;z-index:0;
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+.app{height:100vh;display:flex;gap:16px;padding:14px;position:relative;z-index:1}
+.rail{
+  width:66px;flex:none;border-radius:18px;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));
+  display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+.rail .logo{
+  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;
+  box-shadow:0 10px 26px -10px var(--glow),inset 0 1px 0 rgba(255,255,255,.35);
+  margin-bottom:4px;transition:transform .2s cubic-bezier(.2,.9,.3,1);
+}
+.rail .logo:hover{transform:translateY(-1px) scale(1.04)}
+.rail .logo svg{width:20px;height:20px;fill:rgba(255,255,255,.95);stroke:none}
+.rail .sp{height:1px;width:26px;background:var(--line);margin:6px 0}
+.rail button.nav{
+  width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:var(--dim);
+  transition:background .15s,color .15s,transform .15s;position:relative;
+}
+.rail button.nav:hover{background:var(--card-3);color:var(--text)}
+.rail button.nav.active{
+  color:#fff;background:linear-gradient(135deg,var(--a1),var(--a2));
+  box-shadow:0 10px 24px -12px var(--glow),inset 0 1px 0 rgba(255,255,255,.28);
+}
+.rail .grow{flex:1}
+.ic{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.rail .nav .ic{width:19px;height:19px}
+main{flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable}
+body[data-route="newtab"] main{overflow:hidden;scrollbar-gutter:auto}
+main::-webkit-scrollbar{width:10px}
+main::-webkit-scrollbar-thumb{background:var(--card-3);border-radius:99px;border:3px solid transparent;background-clip:content-box}
+main::-webkit-scrollbar-thumb:hover{background:var(--line-2);border:3px solid transparent;background-clip:content-box}
+.wrap{max-width:940px;margin:0 auto;padding:8px 8px 40px}
+h1,h2,h3{margin:0;letter-spacing:-.03em}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,select{font:inherit;color:inherit}
+
+/* ---------------- new tab ---------------- */
+.hero{min-height:calc(100vh - 28px);display:flex;flex-direction:column;justify-content:center;max-width:760px;margin:0 auto;padding:10px 6px 30px;position:relative}
+.hero::before{
+  content:"";position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);
+  width:760px;height:520px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,var(--glow),transparent 72%);
+  filter:blur(30px);opacity:.55;z-index:-1;animation:float 12s ease-in-out infinite alternate;
+}
+@keyframes float{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-54%) scale(1.06)}}
+.topline{display:flex;align-items:baseline;gap:12px;color:var(--faint);font-size:12.5px}
+.topline .clock{color:var(--text);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.topline .date{margin-left:auto}
+.hero-brand{display:flex;align-items:center;gap:16px;margin:26px 0 6px}
+.mark{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;flex:none;
+  background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;
+  box-shadow:0 24px 50px -18px var(--glow),inset 0 1px 0 rgba(255,255,255,.4);}
+.mark svg{width:30px;height:30px;fill:rgba(255,255,255,.96);stroke:none}
+.hero-brand h1{font-size:40px;font-weight:730;letter-spacing:-.045em;line-height:1}
+.hero-brand h1 span{background:linear-gradient(115deg,var(--a1),var(--a2) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-brand p{margin:7px 0 0;color:var(--dim);font-size:13px;letter-spacing:-.01em}
+.nt-search{display:flex;align-items:center;gap:12px;height:60px;margin:26px 0 0;padding:0 18px;
+  border-radius:16px;background:var(--card-2);border:1px solid var(--line-2);position:relative;
+  box-shadow:0 24px 60px -34px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.06);
+  transition:border-color .2s,box-shadow .25s,background .2s;}
+html[data-theme="dark"] .nt-search{background:rgba(18,20,30,.72);backdrop-filter:blur(20px)}
+.nt-search:focus-within{border-color:color-mix(in srgb,var(--a2) 55%,var(--line));
+  box-shadow:0 26px 70px -30px var(--glow),0 0 0 4px color-mix(in srgb,var(--a2) 12%,transparent),inset 0 1px 0 rgba(255,255,255,.08)}
+.nt-search .ic{width:20px;height:20px;color:var(--faint);transition:color .2s}
+.nt-search:focus-within .ic{color:var(--a2)}
+.nt-search input{flex:1;min-width:0;background:none;border:0;outline:0;font-size:16.5px;font-weight:450;letter-spacing:-.01em}
+.nt-search input::placeholder{color:var(--faint)}
+.nt-search kbd{font:inherit;font-size:11px;color:var(--faint);border:1px solid var(--line);border-radius:7px;padding:3px 7px;background:var(--card-3)}
+.q-head{display:flex;align-items:center;margin:32px 0 12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:650}
+.q-head button{margin-left:auto;font-size:11px;letter-spacing:0;text-transform:none;color:var(--faint);padding:4px 8px;border-radius:7px}
+.q-head button:hover{background:var(--card-3);color:var(--text)}
+.q-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.q{
+  display:flex;flex-direction:column;gap:9px;padding:14px;border-radius:14px;
+  background:var(--card);border:1px solid var(--line);min-width:0;
+  transition:background .16s,border-color .16s,transform .18s cubic-bezier(.2,.9,.3,1);
+}
+.q:hover{background:var(--card-2);border-color:var(--line-2);transform:translateY(-2px)}
+.q .tile{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--card-3);overflow:hidden}
+.q .tile img{width:20px;height:20px;border-radius:5px}
+.q .tile svg{width:17px;height:17px;color:var(--faint)}
+.q .qt{font-size:12.5px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q .qu{font-size:11px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q.add{align-items:center;flex-direction:row;justify-content:center;color:var(--faint);font-size:12.5px;gap:8px;border-style:dashed}
+.q.add:hover{color:var(--text)}
+.recent-list{margin-top:12px;display:flex;flex-direction:column;gap:2px}
+.r-row{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:10px;color:var(--dim)}
+.r-row:hover{background:var(--card);color:var(--text)}
+.r-row .dt{font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums;flex:none;width:64px}
+.r-row .rt{flex:1;min-width:0;font-size:12.8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r-row .ru{font-size:11px;color:var(--faint);max-width:38%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-meta{margin-top:30px;display:flex;gap:16px;color:var(--faint);font-size:11.5px}
+.hero-meta b{color:var(--dim);font-weight:600}
+
+/* ---------------- generic page chrome ---------------- */
+.page-head{display:flex;align-items:flex-end;gap:14px;margin:16px 0 24px}
+.page-head h1{font-size:27px;font-weight:720;letter-spacing:-.04em}
+.page-head p{margin:0;color:var(--faint);font-size:12.5px;padding-bottom:4px}
+.page-head .sp{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.card h3{font-size:13px;font-weight:650;display:flex;align-items:center;gap:9px;margin-bottom:3px}
+.card h3 .ic{width:16px;height:16px;color:var(--a2)}
+.card .hint{color:var(--faint);font-size:11.5px;margin:0 0 14px;line-height:1.5}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:780px){.grid-2{grid-template-columns:1fr}.q-grid{grid-template-columns:repeat(2,1fr)}}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0;padding-top:2px}
+.row .lab{flex:1;min-width:0}
+.row .lab b{display:block;font-size:12.8px;font-weight:550;margin-bottom:2px}
+.row .lab span{display:block;font-size:11.5px;color:var(--faint);line-height:1.45}
+.seg{display:inline-flex;padding:3px;gap:3px;background:var(--card-3);border-radius:10px;flex:none}
+.seg button{padding:6px 12px;border-radius:8px;font-size:12px;color:var(--dim);transition:background .15s,color .15s,box-shadow .15s}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;box-shadow:0 6px 18px -10px var(--glow)}
+.sw{width:38px;height:22px;border-radius:99px;background:var(--card-3);border:1px solid var(--line);position:relative;flex:none;transition:background .2s,border-color .2s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--dim);transition:transform .2s cubic-bezier(.2,.9,.3,1),background .2s}
+.sw.on{background:linear-gradient(135deg,var(--a1),var(--a2));border-color:transparent}
+.sw.on::after{transform:translateX(16px);background:#fff}
+.swatches{display:flex;gap:9px;flex:none}
+.swatch{width:24px;height:24px;border-radius:50%;position:relative;border:2px solid transparent;transition:transform .15s}
+.swatch:hover{transform:scale(1.08)}
+.swatch.on{border-color:var(--text);box-shadow:0 0 0 3px color-mix(in srgb,var(--text) 8%,transparent)}
+select.field,input.field{
+  background:var(--card-3);border:1px solid var(--line);border-radius:9px;padding:7px 10px;
+  font-size:12.5px;color:var(--text);outline:0;min-width:0;
+}
+select.field:focus,input.field:focus{border-color:color-mix(in srgb,var(--a2) 55%,var(--line));box-shadow:0 0 0 3px color-mix(in srgb,var(--a2) 10%,transparent)}
+input.field{width:100%;max-width:330px}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:9px;background:var(--card-3);border:1px solid var(--line);font-size:12.3px;color:var(--dim);transition:background .15s,color .15s,border-color .15s}
+.btn:hover{background:var(--card-2);color:var(--text);border-color:var(--line-2)}
+.btn.primary{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;border-color:transparent;box-shadow:0 10px 24px -14px var(--glow)}
+.btn.danger{color:var(--danger)}
+.btn.danger:hover{background:color-mix(in srgb,var(--danger) 14%,transparent);border-color:color-mix(in srgb,var(--danger) 45%,transparent)}
+.btn .ic{width:15px;height:15px}
+.toolbar{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.toolbar .sp{flex:1}
+.search-mini{display:flex;align-items:center;gap:9px;height:36px;padding:0 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);min-width:270px}
+.search-mini .ic{width:15px;height:15px;color:var(--faint)}
+.search-mini input{flex:1;background:none;border:0;outline:0;font-size:13px}
+.search-mini input::placeholder{color:var(--faint)}
+.day{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:650;margin:22px 0 8px;padding-left:4px}
+.h-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:11px}
+.h-row:hover{background:var(--card)}
+.h-row .time{width:46px;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums;flex:none}
+.h-row .fav{width:26px;height:26px;border-radius:8px;background:var(--card-3);display:grid;place-items:center;overflow:hidden;flex:none}
+.h-row .fav img{width:16px;height:16px;border-radius:4px}
+.h-row .body{flex:1;min-width:0}
+.h-row .t{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h-row .u{font-size:11.3px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h-row .x{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:var(--faint);opacity:0;flex:none}
+.h-row:hover .x{opacity:1}
+.h-row .x:hover{background:var(--card-3);color:var(--danger)}
+.bm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:11px}
+.bm-card{display:flex;align-items:center;gap:12px;padding:13px;border-radius:14px;background:var(--card);border:1px solid var(--line);transition:background .15s,border-color .15s,transform .18s cubic-bezier(.2,.9,.3,1);min-width:0}
+.bm-card:hover{background:var(--card-2);border-color:var(--line-2);transform:translateY(-2px)}
+.bm-card .tile{width:38px;height:38px;border-radius:11px;background:var(--card-3);display:grid;place-items:center;overflow:hidden;flex:none}
+.bm-card .tile img{width:22px;height:22px;border-radius:5px}
+.bm-card .txt{flex:1;min-width:0}
+.bm-card .t{font-size:12.8px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bm-card .u{font-size:11.2px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.bm-card .x{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:var(--faint);flex:none;opacity:0}
+.bm-card:hover .x{opacity:1}
+.bm-card .x:hover{background:color-mix(in srgb,var(--danger) 16%,transparent);color:var(--danger)}
+.empty{padding:60px 20px;text-align:center;color:var(--faint);display:flex;flex-direction:column;align-items:center;gap:12px}
+.empty .ic{width:34px;height:34px;opacity:.5}
+.empty b{color:var(--dim);font-size:13.5px;font-weight:600}
+.empty p{margin:0;font-size:12.3px;max-width:340px;line-height:1.6}
+.dl-row{display:flex;align-items:center;gap:13px;padding:13px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
+.dl-row .tile{width:36px;height:36px;border-radius:10px;background:var(--card-3);display:grid;place-items:center;color:var(--a2);flex:none}
+.dl-row .txt{flex:1;min-width:0}
+.dl-row .t{font-size:13px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dl-row .u{font-size:11.2px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.chip{font-size:10.5px;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--faint);flex:none}
+.chip.done{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,transparent);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.about-hero{display:flex;align-items:center;gap:18px;margin:26px 0 22px}
+.about-hero .mark{width:64px;height:64px;border-radius:18px}
+.about-hero h1{font-size:30px;font-weight:730;letter-spacing:-.045em}
+.about-hero h1 span{background:linear-gradient(115deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.about-hero p{margin:5px 0 0;color:var(--faint);font-size:12.6px}
+.kv{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:12.3px}
+.kv:first-of-type{border-top:0}
+.kv .k{width:130px;color:var(--faint);flex:none}
+.kv .v{color:var(--dim);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:"Cascadia Mono","Consolas",monospace;font-size:11.5px}
+.section-note{margin:6px 0 14px;color:var(--faint);font-size:11.5px;line-height:1.55}
+.fade-in{animation:fade .35s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body data-route="__ROUTE__">
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12.2 2.6c.5 3-1.3 4.4-2.7 6.2-1.4 1.9-2.3 3.4-2.3 5.5 0 3.5 2.2 5.9 5 5.9 3 0 5.2-2.4 5.2-5.9 0-2.5-1-4.4-2.4-6.3.1 1.5-.4 2.6-1.4 3.1.4-2.8-.3-6-1.4-8.5z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.8V12l3 1.8"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M6.5 4.5h11a1 1 0 0 1 1 1v14l-6.5-3.6L5.5 19.5v-14a1 1 0 0 1 1-1z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 18.5h14"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 14.3a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H4a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H10a1.7 1.7 0 0 0 1-1.6V4a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V10a1.7 1.7 0 0 0 1.6 1h.2a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.6 1z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.4"/><path d="M16 16l4 4"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5L13 17.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9 7V5.2c0-.7.5-1.2 1.2-1.2h3.6c.7 0 1.2.5 1.2 1.2V7"/><path d="M6.5 7l.8 12c0 .8.7 1.4 1.5 1.4h6.4c.8 0 1.5-.6 1.5-1.4L17.5 7"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></symbol>
+  <symbol id="i-paint" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.9-.7 1.9-1.7 0-.8-.5-1.2-.5-2 0-1.1.9-1.9 2-1.9h1.4a4.2 4.2 0 0 0 4.2-4.2c0-4-4-7.2-9-7.2z"/><circle cx="8.2" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="11.5" cy="7.6" r="1" fill="currentColor" stroke="none"/><circle cx="15.4" cy="9.4" r="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M12 11v5.2"/><circle cx="12" cy="8.1" r=".9" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5l7 2.6v5.4c0 4.2-2.8 7.4-7 9-4.2-1.6-7-4.8-7-9V6.1z"/><path d="M9 12l2.2 2.2L15.4 10"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.4 2.4 3.5 5.2 3.5 8.2s-1.1 5.8-3.5 8.2c-2.4-2.4-3.5-5.2-3.5-8.2S9.6 6.2 12 3.8z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M4 7.5a1.5 1.5 0 0 1 1.5-1.5h4l1.8 2H18.5A1.5 1.5 0 0 1 20 9.5v8A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5z"/></symbol>
+</svg>
+
+<div class="grain"></div>
+<div class="app">
+  <aside class="rail">
+    <button class="logo" data-nav="newtab" title="Browser-Hell"><svg><use href="#i-flame"/></svg></button>
+    <div class="sp"></div>
+    <button class="nav" data-nav="newtab" title="New tab"><svg class="ic"><use href="#i-plus"/></svg></button>
+    <button class="nav" data-nav="history" title="History"><svg class="ic"><use href="#i-clock"/></svg></button>
+    <button class="nav" data-nav="bookmarks" title="Bookmarks"><svg class="ic"><use href="#i-book"/></svg></button>
+    <button class="nav" data-nav="downloads" title="Downloads"><svg class="ic"><use href="#i-download"/></svg></button>
+    <div class="grow"></div>
+    <button class="nav" id="theme-toggle" title="Toggle theme"><svg class="ic"><use href="#i-moon"/></svg></button>
+    <button class="nav" data-nav="settings" title="Settings"><svg class="ic"><use href="#i-gear"/></svg></button>
+  </aside>
+  <main id="main"><div class="wrap"></div></main>
+</div>
+
+<script>
+"use strict";
+(() => {
+  const BOOT = __BOOT__;
+  const ROUTE = "__ROUTE__";
+  const ipc = (o) => { try { window.ipc.postMessage(JSON.stringify(o)); } catch(e){} };
+  const $ = (s, root=document) => root.querySelector(s);
+  const $$ = (s, root=document) => Array.from(root.querySelectorAll(s));
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
+  const icon = (n, cls="ic") => `<svg class="${cls}"><use href="#i-${n}"/></svg>`;
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+  const S = {
+    settings: Object.assign({
+      theme:"dark", accent:"ember", search:"google", homepage:"hell://newtab",
+      bookmarks_bar:true, restore_session:true, animations:true
+    }, BOOT.settings || {}),
+    theme: BOOT.theme || "dark",
+    bookmarks: BOOT.bookmarks || [],
+    history: BOOT.history || [],
+    downloads: BOOT.downloads || [],
+    engines: BOOT.engines || [],
+    info: BOOT.info || {},
+  };
+
+  const engineName = (key) => { const e = S.engines.find(x => x.key === key); return e ? e.name : "Google"; };
+  const engineTemplate = (key) => { const e = S.engines.find(x => x.key === key); return e ? e.url : "https://www.google.com/search?q="; };
+
+  function applyTheme() {
+    document.documentElement.dataset.theme = S.theme === "light" ? "light" : "dark";
+    document.documentElement.dataset.accent = S.settings.accent || "ember";
+    document.body.classList.toggle("no-anim", S.settings.animations === false);
+    const t = $("#theme-toggle");
+    if (t) t.innerHTML = icon(S.theme === "light" ? "sun" : "moon") === null ? "" : `<svg class="ic"><use href="#i-${S.theme === "light" ? "sun" : "moon"}"/></svg>`;
+    const nav = ROUTE;
+    $$(".rail .nav[data-nav]").forEach(b => b.classList.toggle("active", b.dataset.nav === nav));
+  }
+
+  const favCache = new Map();
+  const fav = (url) => {
+    const key = url || "n";
+    const hit = favCache.get(key);
+    if (hit) return hit;
+    let host = "";
+    try { host = new URL(url).hostname.replace(/^www\./,""); } catch(e) { host = url || ""; }
+    const letter = (host[0] || "?").toUpperCase();
+    let h = 0; for (let i=0;i<host.length;i++) h = (h*31 + host.charCodeAt(i)) % 360;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h} 80% 62%)"/><stop offset="1" stop-color="hsl(${(h+40)%360} 78% 46%)"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#g)"/><text x="16" y="21.5" font-family="Segoe UI,sans-serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">${letter}</text></svg>`;
+    const out = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    favCache.set(key, out);
+    return out;
+  };
+  const hostOf = (url) => { try { return new URL(url).hostname.replace(/^www\./,""); } catch(e) { return url; } };
+  const dayKey = (ts) => new Date(ts).toLocaleDateString(undefined, { weekday:"long", month:"short", day:"numeric" });
+  const timeOf = (ts) => new Date(ts).toLocaleTimeString(undefined, { hour:"2-digit", minute:"2-digit" });
+  const fullDate = (ts) => new Date(ts).toLocaleString(undefined, { month:"short", day:"numeric", hour:"2-digit", minute:"2-digit" });
+
+  function open(url, newTab) { ipc(newTab ? { t:"openurl", url, newTab:true } : { t:"go", url }); }
+
+  // ------------------------------------------------------------- rail
+  $$(".rail [data-nav]").forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.nav === ROUTE) return;
+    ipc({ t:"go", url:"hell://" + b.dataset.nav });
+  }));
+  $("#theme-toggle").addEventListener("click", () => {
+    const next = S.theme === "light" ? "dark" : "light";
+    S.theme = next; S.settings.theme = next; applyTheme();
+    ipc({ t:"settings.set", key:"theme", value:next });
+  });
+
+  // ------------------------------------------------------------- new tab
+  function renderNewtab() {
+    const main = $("#main");
+    const now = new Date();
+    const hour = now.getHours();
+    const greet = hour < 5 ? "Still up?" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+    const links = S.bookmarks.slice(0, 8);
+    const recent = S.history.slice(0, 4);
+    main.innerHTML = `<div class="wrap fade-in"><section class="hero">
+      <div class="topline">
+        <span class="clock">${now.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"})}</span>
+        <span>${esc(greet)}</span>
+        <span class="date">${esc(now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}))}</span>
+      </div>
+      <div class="hero-brand">
+        <div class="mark"><svg><use href="#i-flame"/></svg></div>
+        <div><h1>Browser<span>-Hell</span></h1><p>Fast. Private. Unapologetically yours.</p></div>
+      </div>
+      <form class="nt-search" id="nt-form">
+        ${icon("search")}
+        <input id="nt-input" placeholder="Search ${esc(engineName(S.settings.search))} or enter an address" spellcheck="false" autocomplete="off">
+        <kbd>Ctrl K</kbd>
+      </form>
+      <div class="q-head"><span>Quick links</span><button id="q-edit">Manage</button></div>
+      <div class="q-grid">
+        ${links.map(b => `<button class="q" data-url="${esc(b.url)}">
+            <span class="tile"><img src="${fav(b.url)}" draggable="false" alt=""></span>
+            <span class="qt">${esc(b.title || hostOf(b.url))}</span>
+            <span class="qu">${esc(hostOf(b.url))}</span>
+          </button>`).join("")}
+        ${links.length < 8 ? `<button class="q add" id="q-add">${icon("plus")}<span>Add bookmark</span></button>` : ""}
+      </div>
+      ${recent.length ? `<div class="q-head"><span>Pick up where you left off</span></div><div class="recent-list">
+        ${recent.map(h => `<button class="r-row" data-url="${esc(h.url)}">
+          <span class="dt">${esc(timeOf(h.ts))}</span>
+          <span class="rt">${esc(h.title || h.url)}</span>
+          <span class="ru">${esc(hostOf(h.url))}</span>
+        </button>`).join("")}
+      </div>` : ""}
+      <div class="hero-meta">
+        <span><b>${S.bookmarks.length}</b> ${S.bookmarks.length === 1 ? "bookmark" : "bookmarks"}</span>
+        <span><b>${S.history.length}</b> ${S.history.length === 1 ? "site" : "sites"} in history</span>
+        <span>Powered by <b>WebView2</b> · Chromium engine</span>
+      </div>
+    </section></div>`;
+
+    $("#nt-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = $("#nt-input").value.trim();
+      if (!q) return;
+      const isUrl = /^(https?|file|hell|about):/i.test(q) || (!/\s/.test(q) && /\.[a-z]{2,}(\/|$)/i.test(q));
+      open(isUrl ? q : engineTemplate(S.settings.search) + encodeURIComponent(q), false);
+    });
+    $("#nt-input").addEventListener("keydown", (e) => {
+      if (e.key === "Escape") e.currentTarget.blur();
+    });
+    setTimeout(() => { const i = $("#nt-input"); if (i) i.focus(); }, 60);
+    $$(".q[data-url], .r-row[data-url]", main).forEach(n => n.addEventListener("click", () => open(n.dataset.url, false)));
+    const add = $("#q-add"); if (add) add.addEventListener("click", () => ipc({ t:"go", url:"hell://bookmarks" }));
+    const edit = $("#q-edit"); if (edit) edit.addEventListener("click", () => ipc({ t:"go", url:"hell://bookmarks" }));
+    const refreshClock = () => {
+      const c = $(".topline .clock");
+      if (c) c.textContent = new Date().toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"});
+    };
+    clearInterval(window.__clock);
+    window.__clock = setInterval(refreshClock, 15000);
+  }
+
+  // ------------------------------------------------------------- settings
+  const ACCENTS = [
+    ["ember","#ff6a2a"],["violet","#9a6bff"],["azure","#3aa7ff"],["mint","#22d3a0"],["rose","#ff5f9e"]
+  ];
+  function renderSettings() {
+    const main = $("#main");
+    main.innerHTML = `<div class="wrap fade-in">
+      <div class="page-head"><h1>Settings</h1><p>Make Browser-Hell feel like yours</p></div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>${icon("paint")} Appearance</h3>
+          <p class="hint">Colour and motion of the browser interface.</p>
+          <div class="row"><div class="lab"><b>Theme</b><span>Interface colour scheme</span></div>
+            <div class="seg" id="seg-theme">
+              <button data-v="dark">Dark</button><button data-v="light">Light</button><button data-v="system">System</button>
+            </div>
+          </div>
+          <div class="row"><div class="lab"><b>Accent</b><span>Gradient used across the UI</span></div>
+            <div class="swatches" id="accents">${ACCENTS.map(([k,c]) => `<button class="swatch" data-v="${k}" style="background:linear-gradient(135deg,${c},${c}bb)"></button>`).join("")}</div>
+          </div>
+          <div class="row"><div class="lab"><b>Animations</b><span>Subtle motion and transitions</span></div>
+            <button class="sw" id="sw-anim"></button></div>
+        </div>
+        <div class="card">
+          <h3>${icon("search")} Search & startup</h3>
+          <p class="hint">How new tabs and the address bar search the web.</p>
+          <div class="row"><div class="lab"><b>Search engine</b><span>Used when you type a query</span></div>
+            <select class="field" id="sel-engine">${S.engines.map(e => `<option value="${e.key}">${esc(e.name)}</option>`).join("")}</select>
+          </div>
+          <div class="row"><div class="lab"><b>Homepage</b><span>Opened in new tabs and by the home button</span></div>
+            <input class="field" id="in-home" value="${esc(S.settings.homepage)}" spellcheck="false">
+          </div>
+          <div class="row"><div class="lab"><b>Restore session</b><span>Reopen your tabs on launch</span></div>
+            <button class="sw" id="sw-restore"></button></div>
+          <div class="row"><div class="lab"><b>Bookmarks bar</b><span>Show saved pages under the toolbar</span></div>
+            <button class="sw" id="sw-bar"></button></div>
+        </div>
+        <div class="card">
+          <h3>${icon("shield")} Privacy</h3>
+          <p class="hint">Browser-Hell keeps its record on this device only. Nothing is synced to a server.</p>
+          <div class="row"><div class="lab"><b>Browsing history</b><span>${plural(S.history.length, "page", "pages")} stored locally</span></div>
+            <button class="btn danger" id="clear-history">${icon("trash")} Clear</button></div>
+          <div class="row"><div class="lab"><b>Downloads</b><span>${S.downloads.length} items in the download list</span></div>
+            <button class="btn" id="clear-downloads">Clear list</button></div>
+          <div class="row"><div class="lab"><b>Profile folder</b><span>Cookies, cache and site data live here</span></div>
+            <button class="btn" id="open-profile">${icon("folder")} Open</button></div>
+        </div>
+        <div class="card">
+          <h3>${icon("info")} About</h3>
+          <p class="hint">A lightweight shell built in Rust on top of the system Chromium engine.</p>
+          <div class="kv"><span class="k">Version</span><span class="v">${esc(S.info.version || "1.0.0")}</span></div>
+          <div class="kv"><span class="k">Engine</span><span class="v">WebView2 / Chromium</span></div>
+          <div class="kv"><span class="k">UI runtime</span><span class="v">Rust + wry + tao</span></div>
+          <div class="kv"><span class="k">Data folder</span><span class="v">${esc(S.info.profile || "")}</span></div>
+          <div class="kv"><span class="k">Downloads</span><span class="v">${esc(S.info.downloads || "")}</span></div>
+        </div>
+      </div>
+    </div>`;
+
+    $$("#seg-theme button").forEach(b => {
+      b.classList.toggle("on", b.dataset.v === S.settings.theme);
+      b.addEventListener("click", () => {
+        S.settings.theme = b.dataset.v;
+        S.theme = b.dataset.v === "system" ? (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : b.dataset.v;
+        applyTheme();
+        $$("#seg-theme button").forEach(x => x.classList.toggle("on", x.dataset.v === b.dataset.v));
+        ipc({ t:"settings.set", key:"theme", value:b.dataset.v });
+      });
+    });
+    $$("#accents .swatch").forEach(b => {
+      b.classList.toggle("on", b.dataset.v === S.settings.accent);
+      b.addEventListener("click", () => {
+        S.settings.accent = b.dataset.v; applyTheme();
+        $$("#accents .swatch").forEach(x => x.classList.toggle("on", x.dataset.v === b.dataset.v));
+        ipc({ t:"settings.set", key:"accent", value:b.dataset.v });
+      });
+    });
+    const swAnim = $("#sw-anim");
+    swAnim.classList.toggle("on", S.settings.animations !== false);
+    swAnim.addEventListener("click", () => {
+      S.settings.animations = !(S.settings.animations !== false);
+      swAnim.classList.toggle("on", S.settings.animations);
+      applyTheme();
+      ipc({ t:"settings.set", key:"animations", value:S.settings.animations });
+    });
+    const sel = $("#sel-engine");
+    sel.value = S.settings.search;
+    sel.addEventListener("change", () => { S.settings.search = sel.value; ipc({ t:"settings.set", key:"search", value:sel.value }); });
+    const home = $("#in-home");
+    const commitHome = () => { if (home.value.trim() && home.value !== S.settings.homepage) { S.settings.homepage = home.value.trim(); ipc({ t:"settings.set", key:"homepage", value:home.value.trim() }); } };
+    home.addEventListener("change", commitHome);
+    home.addEventListener("blur", commitHome);
+    const swRestore = $("#sw-restore");
+    swRestore.classList.toggle("on", S.settings.restore_session !== false);
+    swRestore.addEventListener("click", () => {
+      S.settings.restore_session = !(S.settings.restore_session !== false);
+      swRestore.classList.toggle("on", S.settings.restore_session);
+      ipc({ t:"settings.set", key:"restore_session", value:S.settings.restore_session });
+    });
+    const swBar = $("#sw-bar");
+    swBar.classList.toggle("on", S.settings.bookmarks_bar !== false);
+    swBar.addEventListener("click", () => {
+      S.settings.bookmarks_bar = !(S.settings.bookmarks_bar !== false);
+      swBar.classList.toggle("on", S.settings.bookmarks_bar);
+      ipc({ t:"settings.set", key:"bookmarks_bar", value:S.settings.bookmarks_bar });
+    });
+    const clearHistory = $("#clear-history");
+    let armed = false;
+    clearHistory.addEventListener("click", () => {
+      if (!armed) {
+        armed = true; clearHistory.textContent = "Click again to confirm";
+        setTimeout(() => { armed = false; clearHistory.innerHTML = `${icon("trash")} Clear`; }, 3000);
+        return;
+      }
+      S.history = []; ipc({ t:"history.clear" });
+      clearHistory.innerHTML = `${icon("trash")} Clear`;
+      armed = false;
+      const lab = clearHistory.closest(".row").querySelector(".lab span");
+      if (lab) lab.textContent = "0 pages stored locally";
+    });
+    $("#clear-downloads").addEventListener("click", () => { S.downloads = []; ipc({ t:"downloads.clear" }); });
+    $("#open-profile").addEventListener("click", () => ipc({ t:"open.folder", which:"profile" }));
+  }
+
+  // ------------------------------------------------------------- history
+  let histFilter = "";
+  function renderHistory() {
+    const main = $("#main");
+    main.innerHTML = `<div class="wrap fade-in">
+      <div class="page-head"><h1>History</h1><p>${plural(S.history.length, "page", "pages")} on this device</p><span class="sp"></span>
+        <button class="btn danger" id="clear-all">${icon("trash")} Clear all</button></div>
+      <div class="toolbar"><div class="search-mini">${icon("search")}<input id="h-filter" placeholder="Search history" spellcheck="false"></div></div>
+      <div id="h-list"></div>
+    </div>`;
+    const input = $("#h-filter");
+    input.value = histFilter;
+    input.addEventListener("input", () => { histFilter = input.value; paintHistory(); });
+    $("#clear-all").addEventListener("click", (e) => {
+      const b = e.currentTarget;
+      if (b.dataset.armed) { S.history = []; ipc({ t:"history.clear" }); paintHistory(); return; }
+      b.dataset.armed = "1"; b.textContent = "Click again to confirm";
+      setTimeout(() => { delete b.dataset.armed; b.innerHTML = `${icon("trash")} Clear all`; }, 3000);
+    });
+    paintHistory();
+  }
+  function paintHistory() {
+    const list = $("#h-list");
+    if (!list) return;
+    const q = histFilter.trim().toLowerCase();
+    const rows = S.history.filter(h => !q || (h.title||"").toLowerCase().includes(q) || h.url.toLowerCase().includes(q));
+    if (!rows.length) {
+      list.innerHTML = `<div class="empty">${icon("clock")}<b>Nothing here</b><p>Pages you visit will appear here. Your history never leaves this computer.</p></div>`;
+      return;
+    }
+    let html = "", lastDay = "";
+    for (const h of rows.slice(0, 400)) {
+      const d = dayKey(h.ts);
+      if (d !== lastDay) { html += `<div class="day">${esc(d)}</div>`; lastDay = d; }
+      html += `<div class="h-row" data-url="${esc(h.url)}">
+        <span class="time">${esc(timeOf(h.ts))}</span>
+        <span class="fav"><img src="${fav(h.url)}" draggable="false" alt=""></span>
+        <span class="body"><span class="t">${esc(h.title || h.url)}</span><span class="u">${esc(h.url)}</span></span>
+        <button class="x" title="Remove">${icon("x")}</button>
+      </div>`;
+    }
+    list.innerHTML = html;
+    $$(".h-row", list).forEach(row => {
+      row.addEventListener("click", (e) => {
+        if (e.target.closest(".x")) {
+          ipc({ t:"history.remove", url:row.dataset.url });
+          S.history = S.history.filter(h => h.url !== row.dataset.url);
+          paintHistory();
+          return;
+        }
+        open(row.dataset.url, false);
+      });
+    });
+  }
+
+  // ------------------------------------------------------------- bookmarks
+  function renderBookmarks() {
+    const main = $("#main");
+    main.innerHTML = `<div class="wrap fade-in">
+      <div class="page-head"><h1>Bookmarks</h1><p>${plural(S.bookmarks.length, "saved page", "saved pages")}</p></div>
+      <div id="b-grid" class="bm-grid"></div>
+    </div>`;
+    paintBookmarks();
+  }
+  function paintBookmarks() {
+    const grid = $("#b-grid");
+    if (!grid) return;
+    if (!S.bookmarks.length) {
+      grid.innerHTML = `<div class="empty" style="grid-column:1/-1">${icon("book")}<b>No bookmarks yet</b><p>Press Ctrl+D on any page, or hit the star in the toolbar, to save it here.</p></div>`;
+      return;
+    }
+    grid.innerHTML = S.bookmarks.map(b => `<div class="bm-card" data-url="${esc(b.url)}">
+      <span class="tile"><img src="${fav(b.url)}" draggable="false" alt=""></span>
+      <span class="txt"><span class="t">${esc(b.title || hostOf(b.url))}</span><span class="u">${esc(hostOf(b.url))}</span></span>
+      <button class="x" data-id="${b.id}" title="Remove">${icon("x")}</button>
+    </div>`).join("");
+    $$(".bm-card", grid).forEach(card => {
+      card.addEventListener("click", (e) => {
+        if (e.target.closest(".x")) {
+          const id = +e.target.closest(".x").dataset.id;
+          ipc({ t:"bookmark.remove", id });
+          S.bookmarks = S.bookmarks.filter(b => b.id !== id);
+          paintBookmarks();
+          return;
+        }
+        open(card.dataset.url, false);
+      });
+    });
+  }
+
+  // ------------------------------------------------------------- downloads
+  function renderDownloads() {
+    const main = $("#main");
+    main.innerHTML = `<div class="wrap fade-in">
+      <div class="page-head"><h1>Downloads</h1><p>Files saved by Browser-Hell</p><span class="sp"></span>
+        <button class="btn" id="open-dl">${icon("folder")} Open folder</button></div>
+      <div id="dl-list"></div>
+    </div>`;
+    $("#open-dl").addEventListener("click", () => ipc({ t:"open.folder", which:"downloads" }));
+    paintDownloads();
+  }
+  function paintDownloads() {
+    const list = $("#dl-list");
+    if (!list) return;
+    if (!S.downloads.length) {
+      list.innerHTML = `<div class="empty">${icon("download")}<b>No downloads yet</b><p>Anything you download lands in <code>Downloads\\Browser-Hell</code> and shows up here.</p></div>`;
+      return;
+    }
+    list.innerHTML = S.downloads.map(d => `<div class="dl-row" data-path="${esc(d.path)}">
+      <span class="tile">${icon("download")}</span>
+      <span class="txt"><span class="t">${esc(d.name)}</span><span class="u">${esc(d.path)}</span></span>
+      <span class="chip ${d.done ? "done" : ""}">${d.done ? "Finished" : "Downloading"}</span>
+      <button class="btn" data-open="1">Open</button>
+    </div>`).join("");
+    $$(".dl-row", list).forEach(row => {
+      row.querySelector("[data-open]").addEventListener("click", () => ipc({ t:"downloads.open", path:row.dataset.path }));
+    });
+  }
+
+  // ------------------------------------------------------------- about
+  function renderAbout() {
+    const main = $("#main");
+    main.innerHTML = `<div class="wrap fade-in">
+      <div class="about-hero">
+        <div class="mark"><svg><use href="#i-flame"/></svg></div>
+        <div><h1>Browser<span>-Hell</span></h1><p>Version ${esc(S.info.version || "1.0.0")} · built in Rust</p></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>${icon("flame")} What this is</h3>
+          <p class="section-note">A very small browser shell: the interface, tab management, bookmarks, history and downloads are written in Rust, while pages render through the Chromium engine already installed on Windows (WebView2). No bundled browser runtime, no telemetry, no account.</p>
+          <div class="kv"><span class="k">Engine</span><span class="v">Microsoft Edge WebView2</span></div>
+          <div class="kv"><span class="k">UI toolkit</span><span class="v">wry + tao</span></div>
+          <div class="kv"><span class="k">Storage</span><span class="v">Local JSON profile</span></div>
+        </div>
+        <div class="card">
+          <h3>${icon("gear")} Shortcuts</h3>
+          <div class="kv"><span class="k">New / close tab</span><span class="v">Ctrl T · Ctrl W</span></div>
+          <div class="kv"><span class="k">Address bar</span><span class="v">Ctrl L</span></div>
+          <div class="kv"><span class="k">Reopen tab</span><span class="v">Ctrl Shift T</span></div>
+          <div class="kv"><span class="k">History / downloads</span><span class="v">Ctrl H · Ctrl J</span></div>
+          <div class="kv"><span class="k">Bookmark page</span><span class="v">Ctrl D</span></div>
+          <div class="kv"><span class="k">Zoom</span><span class="v">Ctrl + / − / 0</span></div>
+          <div class="kv"><span class="k">Dev tools</span><span class="v">F12</span></div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // ------------------------------------------------------------- router
+  function render() {
+    applyTheme();
+    document.title = ({ newtab:"New Tab", settings:"Settings", history:"History", bookmarks:"Bookmarks", downloads:"Downloads", about:"About Browser-Hell" })[ROUTE] || "Browser-Hell";
+    if (ROUTE === "newtab") renderNewtab();
+    else if (ROUTE === "settings") renderSettings();
+    else if (ROUTE === "history") renderHistory();
+    else if (ROUTE === "bookmarks") renderBookmarks();
+    else if (ROUTE === "downloads") renderDownloads();
+    else renderAbout();
+  }
+
+  render();
+  // Tell the shell we are alive so it can push fresh data.
+  setTimeout(() => ipc({ t:"page.ready" }), 0);
+
+  window.hell = {
+    data(o) {
+      const searchValue = $("#nt-input") ? $("#nt-input").value : "";
+      if (o.settings) S.settings = Object.assign(S.settings, o.settings);
+      if (o.theme) S.theme = o.theme;
+      if (o.bookmarks) S.bookmarks = o.bookmarks;
+      if (o.history) S.history = o.history;
+      if (o.downloads) S.downloads = o.downloads;
+      if (o.engines) S.engines = o.engines;
+      if (o.info) S.info = o.info;
+      applyTheme();
+      if (ROUTE === "settings") return;
+      if (ROUTE === "history") { paintHistory(); return; }
+      if (ROUTE === "bookmarks") { paintBookmarks(); return; }
+      if (ROUTE === "downloads") { paintDownloads(); return; }
+      render();
+      if (ROUTE === "newtab" && searchValue) { const i = $("#nt-input"); if (i) { i.value = searchValue; i.focus(); } }
+    },
+    settings(o) {
+      if (o.settings) S.settings = Object.assign(S.settings, o.settings);
+      if (o.theme) S.theme = o.theme;
+      applyTheme();
+    }
+  };
+})();
+</script>
+</body>
+</html>
